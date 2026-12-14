@@ -7,7 +7,46 @@ def conectar_banco():
 
     caminho_banco = pasta_data / "autostock.db"
     conexao = sqlite3.connect(caminho_banco)
-    print(conexao)
     return conexao
 
-conectar_banco()
+def criar_tabela_produtos(conexao):
+    comando_sql = """
+    CREATE TABLE IF NOT EXISTS produtos(
+    id INTEGER PRIMARY KEY,
+    titulo TEXT NOT NULL,
+    preco REAL NOT NULL,
+    estoque INTEGER NOT NULL
+    )"""
+    cursor = conexao.cursor()
+    cursor.execute(comando_sql)
+    conexao.commit()
+
+def inserir_produtos(conexao, produtos):
+    cursor = conexao.cursor()
+
+    sql = """
+    INSERT INTO produtos(id, titulo, preco, estoque)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET 
+    titulo = excluded.titulo,
+    preco = excluded.preco,
+    estoque = excluded.estoque"""
+    
+    for produto in produtos:
+        cursor.execute(sql, (
+            produto["id"],
+            produto["title"],
+            produto["price"],
+            produto["stock"]
+        ))
+    
+    conexao.commit()
+
+def listar_produtos(conexao):
+        cursor = conexao.cursor()
+        sql = "SELECT id, titulo, preco, estoque FROM produtos"
+        cursor.execute(sql)
+        produtos = cursor.fetchall()
+
+        return produtos   
+    
