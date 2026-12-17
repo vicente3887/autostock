@@ -21,9 +21,20 @@ def criar_tabela_produtos(conexao):
     cursor.execute(comando_sql)
     conexao.commit()
 
+def criar_tabela_alerta(conexao):
+    sql = """CREATE TABLE IF NOT EXISTS alertas(
+    id INTEGER PRIMARY KEY,
+    id_alerta INTEGER NOT NULL,
+    titulo TEXT NOT NULL,
+    estoque REAL NOT NULL,
+    status TEXT NOT NULL
+    )"""
+    cursor = conexao.cursor()
+    cursor.execute(sql)
+    conexao.commit()
+    
 def inserir_produtos(conexao, produtos):
     cursor = conexao.cursor()
-
     sql = """
     INSERT INTO produtos(id, titulo, preco, estoque)
     VALUES (?, ?, ?, ?)
@@ -31,7 +42,6 @@ def inserir_produtos(conexao, produtos):
     titulo = excluded.titulo,
     preco = excluded.preco,
     estoque = excluded.estoque"""
-    
     for produto in produtos:
         cursor.execute(sql, (
             produto["id"],
@@ -39,8 +49,14 @@ def inserir_produtos(conexao, produtos):
             produto["price"],
             produto["stock"]
         ))
-    
     conexao.commit()
+
+def inserir_alertas(conexao, analisar_estoque):
+     cursor = conexao.cursor()
+     sql = """ INSERT INTO alertas(id, titulo, estoque, status)
+     VALUES (?, ?, ?, ?)"""
+     for produtos in analisar_estoque:
+          
 
 def listar_produtos(conexao):
         cursor = conexao.cursor()
@@ -49,4 +65,3 @@ def listar_produtos(conexao):
         produtos = cursor.fetchall()
 
         return produtos   
-    
