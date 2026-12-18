@@ -26,7 +26,7 @@ def criar_tabela_alerta(conexao):
     id INTEGER PRIMARY KEY,
     id_alerta INTEGER NOT NULL,
     titulo TEXT NOT NULL,
-    estoque REAL NOT NULL,
+    estoque INTEGER NOT NULL,
     status TEXT NOT NULL
     )"""
     cursor = conexao.cursor()
@@ -55,7 +55,9 @@ def inserir_alertas(conexao, analisar_estoque):
      cursor = conexao.cursor()
      sql = """ INSERT INTO alertas(id, titulo, estoque, status)
      VALUES (?, ?, ?, ?)"""
-     for produtos in analisar_estoque:
+     for item in analisar_estoque:
+          cursor.execute(sql, (item[0], item[1], item[2], item[3]))
+     conexao.commit()
           
 
 def listar_produtos(conexao):
