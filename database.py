@@ -7,6 +7,9 @@ def conectar_banco():
 
     caminho_banco = pasta_data / "autostock.db"
     conexao = sqlite3.connect(caminho_banco)
+
+    conexao.execute("PRAGMA foreign_keys = ON")
+    
     return conexao
 
 def criar_tabela_produtos(conexao):
@@ -23,11 +26,12 @@ def criar_tabela_produtos(conexao):
 
 def criar_tabela_alerta(conexao):
     sql = """CREATE TABLE IF NOT EXISTS alertas(
-    id INTEGER PRIMARY KEY,
-    id_alerta INTEGER NOT NULL,
+    id INTEGER NOT NULL,
+    id_alerta INTEGER PRIMARY KEY AUTOINCREMENT,
     titulo TEXT NOT NULL,
     estoque INTEGER NOT NULL,
-    status TEXT NOT NULL
+    status TEXT NOT NULL,
+    FOREIGN KEY (id) REFERENCES produtos(id)
     )"""
     cursor = conexao.cursor()
     cursor.execute(sql)
@@ -53,10 +57,12 @@ def inserir_produtos(conexao, produtos):
 
 def inserir_alertas(conexao, analisar_estoque):
      cursor = conexao.cursor()
+
      sql = """ INSERT INTO alertas(id, titulo, estoque, status)
      VALUES (?, ?, ?, ?)"""
      for item in analisar_estoque:
           cursor.execute(sql, (item[0], item[1], item[2], item[3]))
+     
      conexao.commit()
           
 
